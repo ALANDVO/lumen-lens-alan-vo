@@ -133,9 +133,22 @@ export function SessionList({ sessions, onClose, onRefresh }: SessionListProps) 
                     </div>
                   </td>
                 </tr>
-                <tr id={`session-details-${session.id}`} style={{ display: expandedId === session.id ? '' : 'none' }}>
+                <tr key={`${session.id}-detail`} id={`session-details-${session.id}`} style={{ display: expandedId === session.id ? '' : 'none' }}>
                   <td colSpan={7} style={{ padding: '0 1rem 1rem' }}>
-                    <SessionDetail session={session} />
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      <SessionDetail session={session} />
+                      {expandedId === session.id && (
+                        <button
+                          className="btn btn-outline"
+                          style={{ padding: '0.375rem 0.75rem', fontSize: '0.8125rem' }}
+                          onClick={() => {
+                            fetchSessionSteps(session.id).then(steps => exportSessionSteps(session, steps))
+                          }}
+                        >
+                          Export
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               </>
