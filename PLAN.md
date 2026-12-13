@@ -41,7 +41,7 @@ Tests: `backend/tests/test_sessions.py`
 
 ### frontend-session-ui — Frontend Session Dashboard
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Dashboard lists active sessions with status
