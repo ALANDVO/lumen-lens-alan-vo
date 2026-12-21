@@ -60,4 +60,36 @@ describe('DashboardPage', () => {
     // Should show active sessions badge with count
     expect(screen.getByText(/2 active/)).toBeInTheDocument()
   })
+
+  it('renders dashboard when no sessions exist', async () => {
+    // Clear all mocks from beforeEach
+    vi.clearAllMocks()
+    mockFetch.mockReset()
+    // Mock health endpoint
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({
+        status: 'healthy',
+        app: 'lumen-lens',
+        version: '1.0.0',
+        environment: 'test',
+      }),
+    })
+    // Mock sessions endpoint returning empty array
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve([]),
+    })
+
+    render(<DashboardPage />)
+
+    // Wait for loading to finish (health and sessions requests)
+    await waitFor(() => {
+      expect(screen.getByText(/Lumen Lens/)).toBeInTheDocument()
+    })
+
+    // Should show "No sessions yet" since sessions array is empty
+    expect(screen.getByText(/No sessions yet/)).toBeInTheDocument()
+
+  })
 })
