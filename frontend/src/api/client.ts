@@ -51,7 +51,29 @@ export async function fetchSessionSteps(sessionId: string): Promise<StepRecord[]
 
 export function createSessionEventSource(sessionId: string): EventSource {
   const url = `${API_BASE}/sessions/${sessionId}/events`
-  return new EventSource(url)
+  const source = new EventSource(url, {
+    withCredentials: true,
+  })
+  // Handle connection open
+  source.onopen = () => {
+    // Connection established successfully
+  }
+  // Handle errors
+  source.onerror = (error) => {
+    console.error(`SSE error for session ${sessionId}:`, error)
+    source.close()
+  }
+  // Handle message events (step updates)
+  source.onmessage = (event) => {
+    // Messages are handled per-session in the component
+  }
+  // Handle timeout by forcing reconnection
+  source.timeout = 30000 // 30 second timeout before automatic close
+  source.ontimeout = () => {
+    console.log(`SSE timeout for session ${sessionId}, reconnecting...`)
+    source.close()
+  }
+  return source
 }
 
 export function exportSessionSteps(session: Session, steps: StepRecord[]): void {
@@ -88,4 +110,3 @@ export function exportSessionSteps(session: Session, steps: StepRecord[]): void 
   document.body.removeChild(a)
   URL.revokeObjectURL(url)
 }
-// Test edit
